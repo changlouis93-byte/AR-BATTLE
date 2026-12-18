@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>鏡頭開戰</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="鏡頭開戰">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#ffd21f">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="menu">
+
+<div id="stage">
+  <video id="cam" playsinline muted autoplay></video>
+  <canvas id="gl"></canvas>
+</div>
+
+<!-- 戰鬥介面 -->
+<div id="hud">
+  <div id="hurt"></div>
+  <div id="shieldfx"></div>
+
+  <div id="top">
+    <div class="me">
+      <div class="bar"><i id="hp"></i></div>
+      <b id="hpn">100</b>
+    </div>
+    <div id="mid"></div>
+    <button id="pause" aria-label="暫停"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+  </div>
+
+  <canvas id="radar" width="168" height="168"></canvas>
+
+  <div id="cross"><i></i><i></i><i></i><i></i><s></s></div>
+  <div id="tag"><b></b><div class="bar"><i></i></div></div>
+  <div id="arrowL" class="arrow">◀&#xFE0E;</div><div id="arrowR" class="arrow">▶&#xFE0E;</div>
+  <div id="pops"></div>
+  <div id="banner"></div>
+
+  <div id="ctl">
+    <div class="left">
+      <button id="shield"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9 8 11 4.6-2 8-6 8-11V5z"/></svg><span>護盾</span></button>
+    </div>
+    <div class="right">
+      <div class="small">
+        <button id="reload"><b id="ammo">24</b><span>換彈</span></button>
+        <button id="swap"><b id="wname">連發槍</b><span>換武器</span></button>
+      </div>
+      <button id="fire"><span>開火</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- 選單 -->
+<section id="menu" class="screen">
+  <h1>鏡頭開戰</h1>
+  <p>你眼前的房間就是戰場。</p>
+  <div class="acts">
+    <button class="big" id="goSolo">單人：擊落無人機<small id="best"></small></button>
+    <button class="big alt" id="goDuo">雙人：真人互射<small>兩支手機，同一個空間</small></button>
+    <button class="txt" id="goHow">怎麼玩</button>
+  </div>
+</section>
+
+<section id="how" class="screen sheet">
+  <h2>怎麼玩</h2>
+  <dl>
+    <dt>瞄準</dt><dd>拿著手機轉身，畫面中央的準心就是槍口。</dd>
+    <dt>開火</dt><dd>按住右下大按鈕。子彈打完會自動換彈。</dd>
+    <dt>護盾</dt><dd>按住左下按鈕擋下攻擊。舉盾時不能開火，能量用完要等它回充。</dd>
+    <dt>單人</dt><dd>無人機會出現在你四周，看雷達找方向。它們射出的光彈可以直接打掉。</dd>
+    <dt>雙人</dt><dd>準心對到對手的身體才算命中，頭部傷害最高、腿最低。躲到牆或家具後面，對方就打不到。先贏 3 回合獲勝。</dd>
+  </dl>
+  <p class="warn">遊玩時請留意腳邊和牆面，不要在馬路、樓梯或人多的地方玩，也不要把鏡頭對著不想入鏡的人。</p>
+  <button class="big" data-back>回選單</button>
+</section>
+
+<section id="perm" class="screen sheet">
+  <h2>先開啟鏡頭</h2>
+  <p>遊戲會用後鏡頭當畫面，用動作感測器判斷你轉向哪裡。影像只在這支手機上處理，不會上傳，也不會傳給對手。</p>
+  <p class="warn">請先清出可以原地轉身的空間。</p>
+  <p id="permErr" class="err"></p>
+  <button class="big" id="grant">允許並繼續</button>
+  <button class="txt" id="skipCam" hidden>不用鏡頭，直接玩</button>
+  <button class="txt" data-back>回選單</button>
+</section>
+
+<section id="room" class="screen sheet">
+  <h2>雙人對戰</h2>
+  <div id="roomPick">
+    <button class="big" id="host">開一個房間</button>
+    <form id="joinForm">
+      <label for="code">或輸入對手的房號</label>
+      <div class="row"><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="5 位數字"><button class="big alt" id="join">加入</button></div>
+    </form>
+  </div>
+  <div id="roomWait" hidden>
+    <p>把房號給對手</p>
+    <output id="myCode"></output>
+    <button class="big alt" id="share">傳送邀請連結</button>
+  </div>
+  <p id="roomMsg" role="status"></p>
+  <button class="txt" data-back>離開</button>
+</section>
+
+<section id="paused" class="screen sheet">
+  <h2>暫停</h2>
+  <button class="big" id="resume">繼續</button>
+  <button class="txt" data-back>結束這一場</button>
+</section>
+
+<section id="over" class="screen sheet">
+  <h2 id="overT"></h2>
+  <p id="overS"></p>
+  <button class="big" id="again">再來一場</button>
+  <button class="txt" data-back>回選單</button>
+</section>
+
+<noscript>這個遊戲需要開啟 JavaScript。</noscript>
+<script src="vendor/peerjs.min.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
