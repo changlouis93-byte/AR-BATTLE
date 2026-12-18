@@ -7,7 +7,7 @@
 iPhone 只允許 `https` 網址使用鏡頭，所以直接點開 `index.html` 不能玩。
 
 1. 在 GitHub 建一個公開的 repository。
-2. 按 **Add file → Upload files**，把這個資料夾**裡面**的所有檔案和資料夾拖進去，按 **Commit changes**。`index.html` 要在最外層。
+2. 按 **Add file → Upload files**，選取這個資料夾裡的所有檔案，按 **Commit changes**。
 3. 到 **Settings → Pages**，Branch 選 `main` 和 `/ (root)`，按 **Save**。
 4. 等一兩分鐘，網址會出現在同一頁，用 iPhone 的 Safari 開啟。
 
@@ -33,12 +33,12 @@ iPhone 只允許 `https` 網址使用鏡頭，所以直接點開 `index.html` �
 
 | 檔案 | 內容 |
 |---|---|
-| `js/main.js` | 遊戲流程。武器傷害、彈匣、護盾、勝利回合數在最上面，可直接改 |
-| `js/world.js` | 3D 槍枝、無人機、光彈。敵人的血量、速度、傷害在 `KINDS` |
-| `js/sense.js` | 鏡頭和動作感測器 |
-| `js/detect.js` | 人體辨識和命中部位判定 |
-| `js/net.js` | 兩支手機連線 |
-| `js/sound.js` | 音效 |
+| `main.js` | 遊戲流程。武器傷害、彈匣、護盾、勝利回合數在最上面，可直接改 |
+| `world.js` | 3D 槍枝、無人機、光彈。敵人的血量、速度、傷害在 `KINDS` |
+| `sense.js` | 鏡頭和動作感測器 |
+| `detect.js` | 人體辨識和命中部位判定 |
+| `net.js` | 兩支手機連線 |
+| `sound.js` | 音效 |
 
 在電腦上測試：在這個資料夾執行 `python3 -m http.server`，開 `http://localhost:8000`，用滑鼠拖曳轉向。
 
